@@ -1,5 +1,38 @@
 #include <stdio.h>
 #include <stdbool.h>
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#include <stdarg.h>
+
+// Web only: waits for one line typed into the page's terminal, copies it into buf
+EM_ASYNC_JS(int, web_read_line, (char *buf, int size), {
+    const line = await requestLineInput();
+    const bytes = new TextEncoder().encode(line);
+    const n = Math.min(bytes.length, size - 1);
+    HEAPU8.set(bytes.subarray(0, n), buf);
+    HEAPU8[buf + n] = 0;
+    return n;
+});
+
+// Same job as scanf: read a line, then let sscanf parse it with your format
+static int web_scanf(const char *fmt, ...) {
+    char line[256];
+    int blank;
+    printf("\n");                       // ends the prompt line so it shows on the page
+    do {                                // skip empty lines, like " %d" skips whitespace
+        web_read_line(line, sizeof line);
+        blank = 1;
+        for (char *p = line; *p; p++)
+            if (*p != ' ' && *p != '\t' && *p != '\n' && *p != '\r') { blank = 0; break; }
+    } while (blank);
+    va_list args;
+    va_start(args, fmt);
+    int r = vsscanf(line, fmt, args);
+    va_end(args);
+    return r;
+}
+#define scanf web_scanf
+#endif
 /* 
 || + - +
 \/

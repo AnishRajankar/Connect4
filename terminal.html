@@ -85,22 +85,11 @@
     }
 
     // Emscripten Module Configuration
-    var Module = {
-      print: (text) => appendText(text + '\n'),
-      printErr: (text) => appendText(text + '\n', true),
-      preRun: [() => {
-        // Hook stdin to pause C execution asynchronously until user presses Enter
-        FS.init(() => {
-          if (charBuffer.length > 0) return charBuffer.shift();
-          return null;
-        });
-      }]
-    };
-
-    // Override Emscripten's default window.prompt() with our inline terminal input
-    window.prompt = function() {
-      return null; // Handled via custom async stdin below
-    };
+    // Emscripten Module Configuration
+var Module = {
+  print: (text) => appendText(text + '\n'),
+  printErr: (text) => appendText(text + '\n', true)
+};
   </script>
   {{{ SCRIPT }}}
 </body>
