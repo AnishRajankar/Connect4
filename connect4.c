@@ -198,7 +198,7 @@ int putin(int col,char a){
     */
     for (int i = 6;i>0;i--){
         int place = (col + ((i-1)*7));
-        printf("Checking for %d place now.It is %c.\n",place,grid[place]);
+        //printf("Checking for %d place now.It is %c.\n",place,grid[place]);
         if (grid[place] == char1 || grid[place] == char2){
             grid[place] = a;
             printf("Placed! \n");
@@ -429,14 +429,14 @@ int column(int spot,int col){
     //right side
     int right_continuous = 0;
     int i = spot+1;//we go right from here,as i = spot will count grid[spot] twice.
-    while(grid[i]== play && i<(spot+(8-col))){//left would be i < spot-smth
+    while( i<(spot+(8-col)) && grid[i]== play ){//left would be i < spot-smth
         i += 1;
         right_continuous += 1;
     }
     //left side
     int left_continuous = 0;//can't go further left as this is 1st col.
     int j = spot-1;//we check left from here,as if take spot, it'll count that too.
-    while(grid[j]== play && j>(spot-col)){//left would be i < spot-smth
+    while( j>(spot-col) && grid[j]== play ){//left would be i < spot-smth
         j -= 1;
         left_continuous += 1;
     }
