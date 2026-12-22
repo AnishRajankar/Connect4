@@ -41,13 +41,29 @@ void init();
 void show();
 int take_col();
 int col_full(int col);
-void putin(int col,char a);
+int putin(int col,char a);
+int checker(int spot,int col);
 
+int column(int spot,int col);
+int diag_check(int spot);
+/*
+int col1(int spot);
+int col2(int spot);
+int col3(int spot);
+int col4(int spot);
+int col5(int spot);
+int col6(int spot);
+int col6(int spot);
+int col7(int spot);
+*/
+
+int row(int spot);
 
 char char1='~';
 char char2='*';
 char play1='X';
 char play2='O';
+char play = 'X';
 char grid[42];
 
 int main(){
@@ -57,9 +73,11 @@ int main(){
     show();
     int step =1;
     while (run){
-        char player= play1;
         if (step%2 == 0){
-            player = play2;
+            play = play2;
+        }
+        else{
+            play = play1;
         }
         int val = take_col();
         if (val == -1){
@@ -67,7 +85,12 @@ int main(){
         }
         else{
             printf("Noted.");
-            putin(val,player);
+            int spot = putin(val,play);
+            int game = checker(spot,val);
+            if (game){
+                run = false;
+                break;
+            }
             step += 1;
         }
         }
@@ -161,7 +184,7 @@ int col_full(int col){
     }
 }
 
-void putin(int col,char a){
+int putin(int col,char a){
     /*Arithmetic progression , An = A + (n-1)d 
     therefore, index_in_array = (col)+(n-1)7
     we keep incrementing n by 1. n starts from 1.
@@ -174,8 +197,392 @@ void putin(int col,char a){
         if (grid[place] == char1 || grid[place] == char2){
             grid[place] = a;
             printf("Placed! \n");
+            show();
+            return place;
             break;
         }
     }
-    show();
+}
+
+int checker(int spot,int col){
+    //column is given as col
+    //to find row we simply divide by 7 ! (quotient+1) IS THE ROW!!!!! try yourself at any place.
+    //eg. 16/7,quotient is 2.28 --> so 2+1 = 3. Hence 16 place is in 3rd row!
+    float decimal_row = spot/7.0;//otherwise it does integer div and rounds off quotient to nearest int.
+    int int_row = decimal_row + 1;
+    int match = 0;
+    //column will check for HORIZONTAL matches
+    /*
+    switch (col){
+        case 1:
+            match = col1(spot);
+            break;
+        case 2:
+            match = col2(spot);
+            break;
+        case 3:
+            match = col3(spot);
+            break;
+        case 4:
+            match = col4(spot);
+            break;
+        case 5:
+            match = col5(spot);
+            break;
+        case 6:
+            match = col5(spot);
+            break;
+        case 7:
+            match = col5(spot);
+            break;
+    }
+    */
+   match = column(spot,col);
+    if (match){
+        printf("Game Over!",play);
+        return 1;
+    }
+    else{
+    //row will check for VERTICAL matches. Yes. Why spot < 21 ? Explained in row() func. HINT:- Check array_grid.png
+        if (spot < 21){
+            match = row(spot);
+        }
+         if (match){
+        printf("Game Over!",play);
+        return 1;
+        }
+        else{
+            match = diag_check(spot);
+            if (match){
+                return 1;
+            }
+            else{
+                return 0;
+            }
+        }
+    }
+}
+
+
+
+/*
+LEGACY IMPLEMENTATION WITH SWITCH CASE (MINIMIZE):-
+
+int col1(int spot){
+    //right side
+    int right_continuous = 0;
+    int i = spot+1;//spot
+    while(grid[i]== play && i<(spot+7)){//left would be i < spot-smth
+        i += 1;
+        right_continuous += 1;
+    }
+    //left side
+    int left_continuous = 0;//can't go further left as this is 1st col.
+    if ((right_continuous+left_continuous+1)>=4){//+1 is the spot itself
+        return 1;
+    }
+    else{
+        return 0;
+    }
+}
+
+int col2(int spot){
+    //right side
+    int right_continuous = 0;
+    int i = spot+1;//we go right from here,as i = spot will count grid[spot] twice.
+    while(grid[i]== play && i<(spot+6)){//left would be i < spot-smth
+        i += 1;
+        right_continuous += 1;
+    }
+    //left side
+    int left_continuous = 0;//can't go further left as this is 1st col.
+    int j = spot-1;//we check left from here,as if take spot, it'll count that too.
+    while(grid[j]== play && j>(spot-2)){//left would be i < spot-smth
+        j -= 1;
+        left_continuous += 1;
+    }
+    if ((right_continuous+left_continuous+1)>=4){//+1 is the spot itself
+        return 1;
+    }
+    else{
+        return 0;
+    }
+}
+
+int col3(int spot){
+    //right side
+    int right_continuous = 0;
+    int i = spot+1;//we go right from here,as i = spot will count grid[spot] twice.
+    while(grid[i]== play && i<(spot+5)){//-1 with each new col
+        i += 1;
+        right_continuous += 1;
+    }
+    //left side
+    int left_continuous = 0;//can't go further left as this is 1st col.
+    int j = spot-1;//we check left from here,as if take spot, it'll count that too.
+    while(grid[j]== play && j>(spot-3)){//-1 with each new col
+        j -= 1;
+        left_continuous += 1;
+    }
+    if ((right_continuous+left_continuous+1)>=4){//+1 is the spot itself
+        return 1;
+    }
+    else{
+        return 0;
+    }
+}
+
+int col4(int spot){//done
+    //right side
+    int right_continuous = 0;
+    int i = spot+1;//we go right from here,as i = spot will count grid[spot] twice.
+    while(grid[i]== play && i<(spot+4)){//-1 with each new col
+        i += 1;
+        right_continuous += 1;
+    }
+    //left side
+    int left_continuous = 0;//can't go further left as this is 1st col.
+    int j = spot-1;//we check left from here,as if take spot, it'll count that too.
+    while(grid[j]== play && j>(spot-4)){//-1 with each new col
+        j -= 1;
+        left_continuous += 1;
+    }
+    if ((right_continuous+left_continuous+1)>=4){//+1 is the spot itself
+        return 1;
+    }
+    else{
+        return 0;
+    }
+}
+
+int col5(int spot){//done
+    //right side
+    int right_continuous = 0;
+    int i = spot+1;//we go right from here,as i = spot will count grid[spot] twice.
+    while(grid[i]== play && i<(spot+3)){//-1 with each new col
+        i += 1;
+        right_continuous += 1;
+    }
+    //left side
+    int left_continuous = 0;//can't go further left as this is 1st col.
+    int j = spot-1;//we check left from here,as if take spot, it'll count that too.
+    while(grid[j]== play && j>(spot-5)){//-1 with each new col
+        j -= 1;
+        left_continuous += 1;
+    }
+    if ((right_continuous+left_continuous+1)>=4){//+1 is the spot itself
+        return 1;
+    }
+    else{
+        return 0;
+    }
+}
+
+int col6(int spot){//done
+    //right side
+    int right_continuous = 0;
+    int i = spot+1;//we go right from here,as i = spot will count grid[spot] twice.
+    while(grid[i]== play && i<(spot+2)){//-1 with each new col
+        i += 1;
+        right_continuous += 1;
+    }
+    //left side
+    int left_continuous = 0;//can't go further left as this is 1st col.
+    int j = spot-1;//we check left from here,as if take spot, it'll count that too.
+    while(grid[j]== play && j>(spot-6)){//-1 with each new col
+        j -= 1;
+        left_continuous += 1;
+    }
+    if ((right_continuous+left_continuous+1)>=4){//+1 is the spot itself
+        return 1;
+    }
+    else{
+        return 0;
+    }
+}
+
+int col7(int spot){//done
+    //right side
+    int right_continuous = 0;//can't go further right as this is 7th col.
+    //left side
+    int left_continuous = 0;//can't go further left as this is 1st col.
+    int j = spot-1;//we check left from here,as if take spot, it'll count that too.
+    while(grid[j]== play && j>(spot-7)){//-1 with each new col,even though this is last col, let it traverse FULL row, for safety.
+        j -= 1;
+        left_continuous += 1;
+    }
+    if ((right_continuous+left_continuous+1)>=4){//+1 is the spot itself
+        return 1;
+    }
+    else{
+        return 0;
+    }
+}
+*/
+
+int column(int spot,int col){
+    //right side
+    int right_continuous = 0;
+    int i = spot+1;//we go right from here,as i = spot will count grid[spot] twice.
+    while(grid[i]== play && i<(spot+(8-col))){//left would be i < spot-smth
+        i += 1;
+        right_continuous += 1;
+    }
+    //left side
+    int left_continuous = 0;//can't go further left as this is 1st col.
+    int j = spot-1;//we check left from here,as if take spot, it'll count that too.
+    while(grid[j]== play && j>(spot-col)){//left would be i < spot-smth
+        j -= 1;
+        left_continuous += 1;
+    }
+    if ((right_continuous+left_continuous+1)>=4){//+1 is the spot itself
+        return 1;
+    }
+    else{
+        return 0;
+    }
+}
+
+
+//vertical checks
+
+
+int row(int spot){//done
+    //down NOW THE FUN PART IS THAT FOR COLUMN I AM 100% SURE THAT THERE IS ABSOLUTELY NOTHING ABOVE THE SPOT IN THAT PARTICULAR COLUMN.
+    //THIS IS BECAUSE HOW THE GAME IS! SO I only HAVE TO DO THE DOWN DIRECTION,THAT TOO ONLY IF HEIGHT IS 4 OR MORE, ELSE NO NEED.
+    //PLUS THE CODE CAN BE REPLICATED, AS ALL IT DOES IS +7 +7 +7 !!(AS ONE IS SPOT ITSELF, ONLY THREE MORE DOWN TO MAKE 4 TOTAL)
+    //CHECK THE ARRAY_GRID.png, SPOT MUST BE LESS THAN 21 FOR THERE TO BE  ATLEAST 4 ELEMENTS TO BE BELOW IT!!!!
+    //so if spot is say 25, it only has 32 and 39 below in it, so ain't no way there's 4 happening!  
+    int down = 0;
+    int i = spot+7;//we go DOWN from here,as i = spot will count grid[spot] twice.
+    while(i<(spot+22)){//max it'll check till spot+21 (+7,+7,+7) before connect 4 happens.
+        if (grid[i] == play){
+        down += 1;
+        i += 7;
+        }
+        else{
+            break;
+        }
+    }
+    //no need to check up!!!!!
+    if ((down+1)==4){//+1 is due to the spot itself
+        return 1;
+    }
+    else{
+        return 0;
+    }
+}
+
+int diag_check(int spot){
+
+    /*basicallly,COMMON rule for diagonal check, is we shall store prev row value, and compare with next, they should ALWAYS be
+    separated by 1, and NO MORE, NO LESS.
+    */
+
+    //top left = spot --> spot-8 --> spot-16 --> spot-24 MAX EXCEPTION :- All Multiples of 7
+        int top_left = 0;//prev row is 0
+        int prev_row = spot/7.0;//to get real row we do a +1 to this, but we are gonna check row-diff forit to be 1, so won't matter.
+        for(int i = 1;i<4;i++){
+            int grid_val = spot - (8*i);
+            int curr_row = grid_val/7.0;//1
+            if((prev_row-curr_row) != 1){
+                break;
+            }//no else needed as anyway gonna break.
+            if (grid_val < 42 && grid_val > -1){ //to prevent overshooting grid length
+                if (grid[grid_val] == play){
+                    top_left += 1;
+                    prev_row = curr_row;
+                }
+                else{
+                    break;
+                }
+            }
+            else{
+                break;
+            }
+        }
+    //top right= spot --> spot-6 --> spot-12 --> spot-18 MAX 
+        //EXCEPTION :- 7th col, so 6-13-20-27 AP and middle elem.
+        //SOLVED- row diff 1 MANDATORY.
+        int top_right = 0;
+        prev_row = spot/7.0;//2
+        for(int i = 1;i<4;i++){
+            int grid_val = spot - (6*i);//20-6 = 14
+            int curr_row = grid_val/7.0;//2
+            if((prev_row-curr_row) != 1){//2-2 != 1;
+                break;
+            }
+            if (grid_val < 42 && grid_val > -1){ //to prevent overshooting grid length
+                if (grid[grid_val] == play){
+                    top_right += 1;
+                    prev_row = curr_row;
+                }
+                else{
+                    break;
+                }
+            }
+            else{
+                break;
+            }
+        }
+    //bottom left = spot --> spot+6 --> spot+12 --> spot+18 MAX EXCEPTION :- 2nd column(1-36) sol - if ending on same row,break.
+        int bottom_left = 0;
+        prev_row = spot/7.0;
+        for(int i = 1;i<4;i++){
+            int grid_val = spot + (6*i);
+            int curr_row = grid_val/7.0;
+            if((curr_row-prev_row) != 1){
+                break;
+            }
+            if (grid_val < 42 && grid_val > -1){ //to prevent overshooting grid length
+                if (grid[grid_val] == play){
+                    bottom_left += 1;
+                    prev_row = curr_row;
+                }
+                else{
+                    break;
+                }
+            }
+            else{
+                break;
+            }
+        }
+    //bottom right= spot --> spot+8 --> spot+16 --> spot+24 MAX EXCEPTION :- 5th column(5-40) sol - if rows sep gap is 2, break.
+        int bottom_right = 0;
+        prev_row = spot/7.0;
+        for(int i = 1;i<4;i++){
+            int grid_val = spot + (6*i);
+            int curr_row = grid_val/7.0;
+            if((curr_row-prev_row) != 1){
+                break;
+            }
+            if (grid_val < 42 && grid_val > -1){ //to prevent overshooting grid length
+                if (grid[grid_val] == play){
+                    bottom_right += 1;
+                    prev_row = curr_row;
+                }
+                else{
+                    break;
+                }
+            }
+            else{
+                break;
+            }
+        }
+
+    //top left + bottom right + 1 >= 4
+
+    if ((top_left + bottom_right+1) >= 4){
+        return 1;
+    }
+
+    //top right + bottom left + 1 >= 4
+
+    else if(top_right + bottom_left + 1 >= 4){
+        return 1;
+    }
+
+    else{
+    return 0;
+    }
 }
