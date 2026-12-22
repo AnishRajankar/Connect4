@@ -73,6 +73,10 @@ int main(){
     show();
     int step =1;
     while (run){
+        if (step > 42){
+            printf("It's a draw!");
+            break;
+        }
         if (step%2 == 0){
             play = play2;
         }
@@ -88,6 +92,7 @@ int main(){
             int spot = putin(val,play);
             int game = checker(spot,val);
             if (game){
+                printf("Game Over! '%c' wins!\n",play);
                 run = false;
                 break;
             }
@@ -239,7 +244,7 @@ int checker(int spot,int col){
     */
    match = column(spot,col);
     if (match){
-        printf("Game Over!",play);
+        //printf("Game Over!",play);
         return 1;
     }
     else{
@@ -248,7 +253,6 @@ int checker(int spot,int col){
             match = row(spot);
         }
          if (match){
-        printf("Game Over!",play);
         return 1;
         }
         else{
@@ -421,6 +425,7 @@ int col7(int spot){//done
 */
 
 int column(int spot,int col){
+    col += 1;
     //right side
     int right_continuous = 0;
     int i = spot+1;//we go right from here,as i = spot will count grid[spot] twice.
@@ -551,7 +556,7 @@ int diag_check(int spot){
         int bottom_right = 0;
         prev_row = spot/7.0;
         for(int i = 1;i<4;i++){
-            int grid_val = spot + (6*i);
+            int grid_val = spot + (8*i);
             int curr_row = grid_val/7.0;
             if((curr_row-prev_row) != 1){
                 break;
