@@ -69,6 +69,9 @@ char grid[42];
 int main(){
     setbuf(stdout, NULL); //imp for web deploymet.
     bool run = true;
+    printf("\nConnect 4 is a game where you and your opponent take turns to connect 4 of your coins (X's or O's).\nYou will win with orders which are vertically,horizontally,or diagonally.\n");
+    printf("Player 1 will hold 'X' coins.\n");
+    printf("Player 2 will hold 'O' coins.\n");
     init();
     show();
     int step =1;
@@ -79,16 +82,18 @@ int main(){
         }
         if (step%2 == 0){
             play = play2;
+            printf("\n%d. Player 2 will place '%c' now.\n",step,play);
         }
         else{
             play = play1;
+            printf("\n%d. Player 1 will place '%c' now.\n",step,play);
         }
         int val = take_col();
         if (val == -1){
             run = false;
         }
         else{
-            printf("Noted.");
+            //printf("Noted.");
             int spot = putin(val,play);
             int game = checker(spot,val);
             if (game){
@@ -158,12 +163,12 @@ int take_col(){
     int col;
     bool run_loop = true;
     while (run_loop){
-        printf("Enter column number (Or enter '0' to exit.) -->");
+        printf("\nEnter column number (Or enter '0' to exit.) -->");
         scanf("%d",&col);
         col -= 1;//converts to array co-ords as array starts from 0.
         if (col<7 && col > -1){//defines 0 to 6 for array column range.
             if(col_full(col) == 1){
-            printf("Column Full. Try Another Column.\n");
+            printf("\nColumn Full. Try Another Column.\n");
             }
             else{
             run_loop=false;
@@ -174,7 +179,7 @@ int take_col(){
             return -1;
         }
         else{
-            printf("Invalid Column. Try Again.\n");
+            printf("\nInvalid Column. Try Again.\n");
         }
     }
     return col;
@@ -201,10 +206,9 @@ int putin(int col,char a){
         //printf("Checking for %d place now.It is %c.\n",place,grid[place]);
         if (grid[place] == char1 || grid[place] == char2){
             grid[place] = a;
-            printf("Placed! \n");
+            printf("\n");
             show();
             return place;
-            break;
         }
     }
 }
