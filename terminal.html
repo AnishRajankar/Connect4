@@ -60,6 +60,7 @@
     // Create an inline input box when scanf() waits for user input
     function requestLineInput() {
       return new Promise((resolve) => {
+        flushPending();   // draw the prompt before the input box appears
         const wrapper = document.createElement('span');
         wrapper.className = 'input-line';
         const input = document.createElement('input');
@@ -86,9 +87,24 @@
 
     // Emscripten Module Configuration
     // Emscripten Module Configuration
+var stdoutDecoder = new TextDecoder();
+var pending = '';
+var flushQueued = false;
+
+// draws everything collected so far in one go
+function flushPending() {
+  flushQueued = false;
+  if (pending) { appendText(pending); pending = ''; }
+}
+
 var Module = {
-  print: (text) => appendText(text + '\n'),
-  printErr: (text) => appendText(text + '\n', true)
+  print: (text) => appendText(text + '\n'),   // fallback only
+  stdout: (code) => {
+    if (code === null) return;
+    pending += stdoutDecoder.decode(new Uint8Array([code & 0xFF]), { stream: true });
+    if (!flushQueued) { flushQueued = true; queueMicrotask(flushPending); }
+  },
+  printErr: (text) => { flushPending(); appendText(text + '\n', true); }
 };
   </script>
   {{{ SCRIPT }}}

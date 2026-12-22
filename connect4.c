@@ -18,7 +18,7 @@ EM_ASYNC_JS(int, web_read_line, (char *buf, int size), {
 static int web_scanf(const char *fmt, ...) {
     char line[256];
     int blank;
-    printf("\n");                       // ends the prompt line so it shows on the page
+    fflush(stdout);                     // pushes the prompt out now, no newline needed
     do {                                // skip empty lines, like " %d" skips whitespace
         web_read_line(line, sizeof line);
         blank = 1;
